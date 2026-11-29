@@ -4,8 +4,22 @@
 
 #include <iostream>
 
+bool hit_sphere(const point3& center, double radius, const ray& r) {
+    vec3 oc = center - r.origin(); // offset from the ray origin to sphere, represents C - Q
+    // compute quadratic formula
+    auto a = dot(r.direction(), r.direction());
+    auto b = -2.0 * dot(r.direction(), oc);
+    auto c = dot(oc, oc) - radius * radius;
+    auto discriminant = b * b - 4 * a * c;
+    return discriminant >= 0; // ray doesnt touch sphere if discriminant negative
+}
+
+
 // placeholder function that returns the resulting pixel color of a ray cast
 color ray_color(const ray& r) {
+    if (hit_sphere(point3(0, 0, -0.9), 0.5, r))
+        return color(1, 0, 0);
+
     // simple gradient
     vec3 unit_direction = unit_vector(r.direction());
     auto a = 0.5 * (unit_direction.y() + 1.0);
@@ -48,7 +62,7 @@ int main() {
         std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
         for (int i = 0; i < image_width; i++) {
             auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v); // center of each pixel as we iterate
-            auto ray_direction = pixel_center - camera_center; // a vector representing the direction of the ray by subtracting the pixel point from the camera point
+            auto ray_direction = pixel_center - camera_center; // a vector representing the direction of the ray by subtracting the camera point from the pixel point
             ray r(camera_center, ray_direction); // define a ray from the camera in the direction
 
             color pixel_color = ray_color(r); // get the resulting color of the ray
