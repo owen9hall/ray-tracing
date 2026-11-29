@@ -4,21 +4,29 @@
 
 #include <iostream>
 
-bool hit_sphere(const point3& center, double radius, const ray& r) {
+double hit_sphere(const point3& center, double radius, const ray& r) {
     vec3 oc = center - r.origin(); // offset from the ray origin to sphere, represents C - Q
     // compute quadratic formula
     auto a = dot(r.direction(), r.direction());
     auto b = -2.0 * dot(r.direction(), oc);
     auto c = dot(oc, oc) - radius * radius;
     auto discriminant = b * b - 4 * a * c;
-    return discriminant >= 0; // ray doesnt touch sphere if discriminant negative
+
+    if (discriminant < 0) {
+        return -1.0;
+    } else {
+        return (-b - std::sqrt(discriminant)) / (2.0 * a); // use the quadratic formula to solve for t (aka what point along the ray does it intersect with the sphere)
+    }
 }
 
 
 // placeholder function that returns the resulting pixel color of a ray cast
 color ray_color(const ray& r) {
-    if (hit_sphere(point3(0, 0, -0.9), 0.5, r))
-        return color(1, 0, 0);
+    auto t = hit_sphere(point3(0,0,-1), 0.5, r);
+    if (t > 0.0) {
+        vec3 N = unit_vector(r.at(t) - vec3(0,0,-1)); // we calculate the unit vector of the surface normal from the origin of the sphere to the ray's intersection point on the surface (t)
+        return 0.5 * color(N.x() + 1, N.y() + 1, N.z() + 1); // x, y, z are between -1 and 1 so we convert to 0-1 so we can represent each as a color
+    }
 
     // simple gradient
     vec3 unit_direction = unit_vector(r.direction());
