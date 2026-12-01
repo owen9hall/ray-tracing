@@ -1,0 +1,44 @@
+#ifndef SPHERE_H
+#define SPHERE_H
+
+#include "hittable.h"
+#include "vec3.h"
+
+class sphere : public hittable {
+    public:
+        sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {}
+
+        // given a ray and allowed range of t values, the method determines if the ray hits the sphere at a valid t, and if so, save the surface normal (+ other details) into rec
+        bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) const override {
+            vec3 oc = center - r.origin(); // offset from the ray origin to sphere, represents C - Q
+            // compute quadratic formula
+            auto a = r.direction().length_squared();
+            auto h = dot(r.direction(), oc);
+            auto c = oc.length_squared() - radius * radius;
+            auto discriminant = h * h - a * c;
+
+            if (discriminant < 0) // ray doesnt touch the sphere
+                return false;
+            
+            auto sqrtd = std::sqrt(discriminant);
+
+            auto root = (h - sqrtd) / a; // since its +-, subtracting will give the smaller root, aka the closest intersection point
+            if (root <= ray_tmin || ray_tmax <= root) {
+                root = (h + sqrtd) / a; // get the larger root if smaller one out of t range
+                if (root <= ray_tmin || ray_tmax <= root)
+                    return false; // if both out of t range, return no hit
+            }
+
+            rec.t = root; // save the t distance along the ray where the intersection occurred
+            rec.p = r.at(rec.t); // save the 3D point along the ray where the intersection occurred -- P(t) 
+            rec.normal = (rec.p - center) / radius; // save the surface normal unit vector (using the sphere math shortcut)
+
+            return true;
+        }
+
+    private:
+        point3 center;
+        double radius;
+};
+
+#endif
