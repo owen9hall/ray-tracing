@@ -2,7 +2,6 @@
 #define SPHERE_H
 
 #include "hittable.h"
-#include "vec3.h"
 
 class sphere : public hittable {
     public:
@@ -31,8 +30,9 @@ class sphere : public hittable {
 
             rec.t = root; // save the t distance along the ray where the intersection occurred
             rec.p = r.at(rec.t); // save the 3D point along the ray where the intersection occurred -- P(t) 
-            rec.normal = (rec.p - center) / radius; // save the surface normal unit vector (using the sphere math shortcut)
-
+            
+            vec3 outward_normal = (rec.p - center) / radius; // get the surface normal unit vector (using the sphere math shortcut)
+            rec.set_face_normal(r, outward_normal); // save the face normal using the function to flip direction if inside the surface
             return true;
         }
 

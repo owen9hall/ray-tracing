@@ -1,31 +1,15 @@
-#include "color.h"
-#include "vec3.h"
-#include "ray.h"
+#include "rtweekend.h"
 
-#include <iostream>
-
-double hit_sphere(const point3& center, double radius, const ray& r) {
-    vec3 oc = center - r.origin(); // offset from the ray origin to sphere, represents C - Q
-    // compute quadratic formula
-    auto a = r.direction().length_squared();
-    auto h = dot(r.direction(), oc);
-    auto c = oc.length_squared() - radius * radius;
-    auto discriminant = h * h - a * c;
-
-    if (discriminant < 0) {
-        return -1.0;
-    } else {
-        return (h - std::sqrt(discriminant)) / a; // use the quadratic formula to solve for t (aka what point along the ray does it intersect with the sphere)
-    }
-}
-
+#include "hittable.h"
+#include "hittable_list.h"
+#include "sphere.h"
 
 // placeholder function that returns the resulting pixel color of a ray cast
-color ray_color(const ray& r) {
-    auto t = hit_sphere(point3(0,0,-1), 0.5, r);
-    if (t > 0.0) {
-        vec3 N = unit_vector(r.at(t) - vec3(0,0,-1)); // we calculate the unit vector of the surface normal from the origin of the sphere to the ray's intersection point on the surface (t)
-        return 0.5 * color(N.x() + 1, N.y() + 1, N.z() + 1); // x, y, z are between -1 and 1 so we convert to 0-1 so we can represent each as a color
+color ray_color(const ray& r, const hittable& world) {
+    hit_record rec;
+
+    if (world.hit(r, 0, infinity, rec)) { // take a ray and see if it hits anywhere in the world
+        return 0.5 * (rec.normal + color(1,1,1));
     }
 
     // simple gradient
@@ -43,6 +27,14 @@ int main() {
     // calculate image height based on aspect ratio (min 1)
     int image_height = int(image_width / aspect_ratio);
     image_height = (image_height < 1) ? 1 : image_height;
+
+    // world
+
+    hittable_list world;
+
+    world.add(make_shared<sphere>(point3(0,0,-1), 0.5));
+    world.add(make_shared<sphere>(point3(0,-100.5,-1), 100));
+
 
     //camera
     auto focal_length = 1.0; // distance from eye point to viewport
@@ -73,7 +65,7 @@ int main() {
             auto ray_direction = pixel_center - camera_center; // a vector representing the direction of the ray by subtracting the camera point from the pixel point
             ray r(camera_center, ray_direction); // define a ray from the camera in the direction
 
-            color pixel_color = ray_color(r); // get the resulting color of the ray
+            color pixel_color = ray_color(r, world); // get the resulting color of the ray
             write_color(std::cout, pixel_color); // write the color in ppm format
         }
     }
