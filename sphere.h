@@ -8,7 +8,7 @@ class sphere : public hittable {
         sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {}
 
         // given a ray and allowed range of t values, the method determines if the ray hits the sphere at a valid t, and if so, save the surface normal (+ other details) into rec
-        bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) const override {
+        bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
             vec3 oc = center - r.origin(); // offset from the ray origin to sphere, represents C - Q
             // compute quadratic formula
             auto a = r.direction().length_squared();
@@ -22,9 +22,9 @@ class sphere : public hittable {
             auto sqrtd = std::sqrt(discriminant);
 
             auto root = (h - sqrtd) / a; // since its +-, subtracting will give the smaller root, aka the closest intersection point
-            if (root <= ray_tmin || ray_tmax <= root) {
+            if (!ray_t.surrounds(root)) {
                 root = (h + sqrtd) / a; // get the larger root if smaller one out of t range
-                if (root <= ray_tmin || ray_tmax <= root)
+                if (!ray_t.surrounds(root))
                     return false; // if both out of t range, return no hit
             }
 
