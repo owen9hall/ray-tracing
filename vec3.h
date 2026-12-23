@@ -42,6 +42,17 @@ class vec3 {
         double length() const {
             return std::sqrt(length_squared());
         }
+
+        static vec3 random() {
+            // returns a new random vector
+            return vec3(random_double(), random_double(), random_double());
+        }
+
+        static vec3 random(double min, double max){
+            // returns a new random vector within a range
+            return vec3(random_double(min, max), random_double(min, max), random_double(min, max));
+        }
+
     };
 
     using point3 = vec3; // point3 is an alias for vec3, since we are representing a point as a vector
@@ -88,6 +99,25 @@ class vec3 {
 
     inline vec3 unit_vector(const vec3& v) {
         return v / v.length();
+    }
+
+    inline vec3 random_unit_vector() {
+        // generate random vectors until we get one that is within the unit sphere (effectively giving us vector with random direction)
+        while (true) {
+            auto p = vec3::random(-1, 1);
+            auto lensq = p.length_squared();
+            if (1e-160 < lensq && lensq <= 1) // if x^2 + y^2 + z^ 2 <= 1, the vector is on or within the unit sphere
+                return p / sqrt(lensq); // normalize the vector
+        }
+    }
+
+    inline vec3 random_on_hemisphere(const vec3& normal) {
+        // return a random unit vector facing outside of the surface of the collision hittable using its normal
+        vec3 on_unit_sphere = random_unit_vector();
+        if (dot(on_unit_sphere, normal) > 0.0)
+            return on_unit_sphere;
+        else
+            return -on_unit_sphere; // return the inverse if the collision is the wrong direction
     }
 
     #endif
