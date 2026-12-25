@@ -12,6 +12,7 @@ class camera {
         double aspect_ratio = 1.0;
         int image_width = 100;
         int samples_per_pixel; // count of random samples for each pixel
+        int max_depth = 10; // max number of ray bounces (to avoid too long recursion)
 
         void render(const hittable& world) {
             initialize();
@@ -26,7 +27,7 @@ class camera {
                     for (int sample = 0; sample < samples_per_pixel; sample++) {
                         // collect random samples for each pixel (for anti-aliasing)
                         ray r = get_ray(i, j);
-                        pixel_color += ray_color(r, world); // sum all of the ray colors first
+                        pixel_color += ray_color(r, max_depth, world); // sum all of the ray colors first
                     }
                     write_color(std::cout, pixel_samples_scale * pixel_color); // write the color (which is the average of out color sum
                 }
@@ -88,15 +89,18 @@ class camera {
             return vec3(random_double() - 0.5, random_double() - 0.5, 0);
         }
 
-        color ray_color(const ray& r, const hittable& world) const {
+        color ray_color(const ray& r, int depth, const hittable& world) const {
             // returns the resulting pixel color of a ray cast in the world (list of all hittable objects)
+            if (depth <= 0)
+                // no more light gathered if ray bounce limit reached
+                return color(0,0,0);
             hit_record rec;
 
             if (world.hit(r, interval(0, infinity), rec)) { // take a ray and see if it hits anywhere in the world
                 // for now: get the random reflection vector (cuz diffuse material)
                 // grey surface absorbs 50% of light, so each bounce we take 50% of the color, and then recurse to see what the reflected ray hits
                 vec3 direction = random_on_hemisphere(rec.normal);
-                return 0.5 * ray_color(ray(rec.p, direction), world);
+                return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
             }
 
             // simple gradient
