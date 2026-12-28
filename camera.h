@@ -96,10 +96,10 @@ class camera {
                 return color(0,0,0);
             hit_record rec;
 
-            if (world.hit(r, interval(0, infinity), rec)) { // take a ray and see if it hits anywhere in the world
+            if (world.hit(r, interval(0.001, infinity), rec)) { // take a ray and see if it hits anywhere in the world
                 // for now: get the random reflection vector (cuz diffuse material)
                 // grey surface absorbs 50% of light, so each bounce we take 50% of the color, and then recurse to see what the reflected ray hits
-                vec3 direction = random_on_hemisphere(rec.normal);
+                vec3 direction = rec.normal + random_unit_vector();
                 return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
             }
 
