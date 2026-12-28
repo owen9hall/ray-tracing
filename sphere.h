@@ -5,7 +5,9 @@
 
 class sphere : public hittable {
     public:
-        sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {}
+        sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {
+            // TODO: initialize the material pointer `mat`
+        }
 
         // given a ray and allowed range of t values, the method determines if the ray hits the sphere at a valid t, and if so, save the surface normal (+ other details) into rec
         bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
@@ -33,12 +35,15 @@ class sphere : public hittable {
             
             vec3 outward_normal = (rec.p - center) / radius; // get the surface normal unit vector (using the sphere math shortcut)
             rec.set_face_normal(r, outward_normal); // save the face normal using the function to flip direction if inside the surface
+            rec.mat = mat;
+           
             return true;
         }
 
     private:
         point3 center;
         double radius;
+        shared_ptr<material> mat;
 };
 
 #endif
