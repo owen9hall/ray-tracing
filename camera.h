@@ -2,6 +2,7 @@
 #define CAMERA_H
 
 #include "hittable.h"
+#include "material.h"
 /*
     Two jobs:
         1) construct and dispatch rays into the world
@@ -96,11 +97,14 @@ class camera {
                 return color(0,0,0);
             hit_record rec;
 
-            if (world.hit(r, interval(0.001, infinity), rec)) { // take a ray and see if it hits anywhere in the world
-                // reflect ray with lambertian distribution
-                // grey surface absorbs 50% of light, so each bounce we take 50% of the color, and then recurse to see what the reflected ray hits
-                vec3 direction = rec.normal + random_unit_vector();
-                return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
+            if (world.hit(r, interval(0.001, infinity), rec)) { 
+                // take a ray and see if it hits anywhere in the world
+                ray scattered;
+                color attenuation;
+                if (rec.mat->scatter(r, rec, attenuation, scattered))
+                    // material absorbs attenuation % of light, so each bounce we take attenuation % of the color, and then recurse to see what the reflected ray hits
+                    return attenuation * ray_color(scattered, depth-1, world);
+                return color(0,0,0);
             }
 
             // simple gradient

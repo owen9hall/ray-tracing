@@ -5,9 +5,8 @@
 
 class sphere : public hittable {
     public:
-        sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {
-            // TODO: initialize the material pointer `mat`
-        }
+        sphere(const point3& center, double radius, shared_ptr<material> mat)
+            : center(center), radius(std::fmax(0, radius)), mat(mat) {}
 
         // given a ray and allowed range of t values, the method determines if the ray hits the sphere at a valid t, and if so, save the surface normal (+ other details) into rec
         bool hit(const ray& r, interval ray_t, hit_record& rec) const override {

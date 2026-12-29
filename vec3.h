@@ -43,6 +43,12 @@ class vec3 {
             return std::sqrt(length_squared());
         }
 
+        bool near_zero() const {
+            // returns true if the vector is close to zero in all dimensions
+            auto s = 1e-8;
+            return (std::fabs(e[0]) < s) && (std::fabs(e[1]) < s) && (std::fabs(e[2]) < s);
+        }
+
         static vec3 random() {
             // returns a new random vector
             return vec3(random_double(), random_double(), random_double());
@@ -118,6 +124,11 @@ class vec3 {
             return on_unit_sphere;
         else
             return -on_unit_sphere; // return the inverse if the collision is the wrong direction
+    }
+
+    inline vec3 reflect(const vec3& v, const vec3& n) {
+        // computes a reflected ray off a polished surface
+        return v - 2 * dot(v, n) * n;
     }
 
     #endif
