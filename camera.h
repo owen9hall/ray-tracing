@@ -16,6 +16,9 @@ class camera {
         int max_depth = 10; // max number of ray bounces (to avoid too long recursion)
 
         double vfov = 90;
+        point3 lookfrom = point3(0,0,0);   // Point camera is looking from
+        point3 lookat   = point3(0,0,-1);  // Point camera is looking at
+        vec3   vup      = vec3(0,1,0);     // Camera-relative "up" direction
 
         void render(const hittable& world) {
             initialize();
@@ -46,6 +49,7 @@ class camera {
         point3 pixel00_loc;    // Location of pixel 0, 0
         vec3   pixel_delta_u;  // Offset to pixel to the right
         vec3   pixel_delta_v;  // Offset to pixel below
+        vec3   u, v, w;     
 
         void initialize() {
             // calculate image height based on aspect ratio (min 1)
@@ -54,24 +58,28 @@ class camera {
 
             pixel_samples_scale = 1.0 / samples_per_pixel; // is the fractional count of the number of sampled pixels (so we can compute average color)
 
-            center = point3(0, 0, 0); // eye point is the origin 0,0,0
+            center = lookfrom; // eye point is the origin (usually 0,0,0)
             
-            auto focal_length = 1.0; // distance from eye point to viewport
+            auto focal_length = (lookfrom - lookat).length(); // distance from eye point to viewport
             auto theta = degrees_to_radians(vfov);
             auto h = std::tan(theta/2);
             auto viewport_height = 2 * h * focal_length;
             auto viewport_width = viewport_height * (double(image_width) / image_height); // ensures viewport is same aspect ratio as image
 
-             // vectors that trace viewport edges (to help us calculate pixel positions in viewport)
-            auto viewport_u = vec3(viewport_width, 0, 0); // vector spanning x axis
-            auto viewport_v = vec3(0, -viewport_height, 0); // inverse because world y-axis and pixel-axis is flipped
+            w = unit_vector(lookfrom - lookat);
+            u = unit_vector(cross(vup, w));
+            v = cross(w, u);
+
+            // vectors that trace viewport edges (to help us calculate pixel positions in viewport)
+            vec3 viewport_u = viewport_width * u; // vector spanning x axis
+            vec3 viewport_v = viewport_height * -v; // inverse because world y-axis and pixel-axis is flipped
 
             // calculate the spacing between each pixel according to the size of viewport and image
             pixel_delta_u = viewport_u / image_width;
             pixel_delta_v = viewport_v / image_height;
 
              // calculate upper left pixel location (pixel 00) to then lay out each pixel relative to it
-            auto viewport_upper_left = center - vec3(0, 0, focal_length) - viewport_u / 2 - viewport_v / 2; // subtract half the length of each vector to translate from the center of the viewport to upper left edge
+            auto viewport_upper_left = center - (focal_length * w) - viewport_u / 2 - viewport_v / 2; // subtract half the length of each vector to translate from the center of the viewport to upper left edge
             // 0.5 inset of the pixel spacing so that we fire rays through the center of each rectangle of the viewport grid
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
