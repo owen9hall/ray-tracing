@@ -15,6 +15,8 @@ class camera {
         int samples_per_pixel; // count of random samples for each pixel
         int max_depth = 10; // max number of ray bounces (to avoid too long recursion)
 
+        double vfov = 90;
+
         void render(const hittable& world) {
             initialize();
 
@@ -55,7 +57,9 @@ class camera {
             center = point3(0, 0, 0); // eye point is the origin 0,0,0
             
             auto focal_length = 1.0; // distance from eye point to viewport
-            auto viewport_height = 2.0; // height of viewport in world units (not pixels)
+            auto theta = degrees_to_radians(vfov);
+            auto h = std::tan(theta/2);
+            auto viewport_height = 2 * h * focal_length;
             auto viewport_width = viewport_height * (double(image_width) / image_height); // ensures viewport is same aspect ratio as image
 
              // vectors that trace viewport edges (to help us calculate pixel positions in viewport)
